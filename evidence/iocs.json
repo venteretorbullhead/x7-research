@@ -1,0 +1,109 @@
+{
+  "report": "X7-2026-01",
+  "generated": "2026-12-05",
+  "classification": "brand impersonation, unauthorised redistribution, concealed second stage",
+  "method": "static analysis only; no sample executed",
+  "domains": {
+    "impersonating": {
+      "name": "getsolara.site",
+      "registered": "2026-09-21T11:31:57Z",
+      "registrar": "Namecheap, Inc.",
+      "nameservers": ["ns1.private-nameserver.net", "ns2.private-nameserver.net", "ns3.private-nameserver.net", "ns4.private-nameserver.net"],
+      "ipv4": "193.108.130.12",
+      "asn": "AS965 Webhosting Holdings LLC",
+      "origin": "lu-shared02.cpanelplatform.com",
+      "abuse": "abuse@frantech.ca"
+    },
+    "impersonated": {
+      "name": "getsolara.dev",
+      "registered": "2024-08-07T19:01:42Z",
+      "registrar": "Cloudflare, Inc.",
+      "nameservers": ["hal.ns.cloudflare.com", "mina.ns.cloudflare.com"],
+      "operator": "CMD Softworks",
+      "contact": "contact@getsolara.dev"
+    },
+    "verified_mirrors_of_vendor": ["solara.gg", "getsolara.gg", "getsolara.net"],
+    "not_assessed": ["solaraexecutor.com", "solara.lol", "getsolara.co"]
+  },
+  "distribution": {
+    "url": "https://getsolara.site/SolaraV3.zip",
+    "size": 57050020,
+    "sha256": "55ffb337278612c099b1cb6cb477c89fd4c32a8f1110d0071913d3fe9a8adae0",
+    "sha1": "346018829e98caa04ead5de6dbba6fc303adcd4c",
+    "md5": "02707fb4a75c5fd1341b72cc9b215bfa",
+    "contents": ["SolaraV3.exe"]
+  },
+  "artefacts": [
+    {
+      "stage": "1",
+      "name": "SolaraV3.exe",
+      "size": 57209031,
+      "sha256": "817beeee9566a2cb328c291dea1b2e91063dee5901b73d6fc1777f0984ba345f",
+      "format": "PE32+ x64, PyInstaller one-file, python314.dll",
+      "note": "contains no occurrence of Solara, getsolara, Roblox or luau"
+    },
+    {
+      "stage": "1.5",
+      "name": "dropper.py",
+      "size": 60537810,
+      "sha256": "f04031e6cfdcdbb3d4c9a745048585306a164736d87872eae1f1420b88d37bc2",
+      "format": "marshalled Python code object",
+      "note": "AES-256-CBC; key and IV are constants of the same module"
+    },
+    {
+      "stage": "2",
+      "name": "stage2.py",
+      "size": 45402757,
+      "sha256": "ec35f4f292a3e798d225e19ab00ecde9c332c1a93f04564d617e0247a6c63631",
+      "format": "Python source, 29 lines",
+      "note": "writes two executables to %TEMP%, attrib +h, os.startfile both"
+    },
+    {
+      "stage": "3a",
+      "name": "SolaraV3.exe (dropped)",
+      "size": 19735920,
+      "sha256": "4f0effff09207036720527d8d17fc0c3c630729f2acb6d510fdbe213fc48515d",
+      "format": "PE, Electron",
+      "note": "genuine Solara build; the visible half"
+    },
+    {
+      "stage": "3b",
+      "name": "SolaraInstaller.exe",
+      "size": 14315520,
+      "sha256": "f966b52c8b1db9c4c821094cf52b911ad75dbd73d98bc6e4bbefcffee414fe3b",
+      "format": "PE, Go 1.25.3, GOOS=windows, GOARCH=amd64, CGO_ENABLED=0, -s",
+      "note": "remote-access implant; build string carries the payload URL"
+    }
+  ],
+  "decryption": {
+    "key": "i5SOlPsXL5ejS09l9D436WeCm1VjeNsQ",
+    "iv": "tqiyLafpL7iufx2za",
+    "mode": "AES-256-CBC"
+  },
+  "remote_payload": {
+    "build_ldflags": [
+      "-X main.vm=true",
+      "-X main.pass=7ae36fbca87d0cd13b33af1dc0de74a9a9a3050b159fb745c959d4ab51e2d404",
+      "-X main.url=aHR0cHM6Ly9naXRodWIuY29tL0VtcHJlc3NSZWNvZ25pemUyMi9BaS9yZWxlYXNlcy9kb3dubG9hZC9BaS9zZXJ2aWNlLmV4ZQ=="
+    ],
+    "url_decoded": "https://github.com/EmpressRecognize22/Ai/releases/download/Ai/service.exe",
+    "key": "7ae36fbca87d0cd13b33af1dc0de74a9a9a3050b159fb745c959d4ab51e2d404",
+    "status": "HTTP 404 as of 2026-12-05; GitHub account does not resolve",
+    "symbols": ["main.url", "main.pass", "main.vm", "main._decode", "main.PayloadContainer"]
+  },
+  "capabilities": {
+    "network": ["net/http", "net.Dial", "gorilla/websocket", "tls.Client", "socks5", "proxy"],
+    "crypto": ["chacha20poly1305", "aes.NewCipher", "rsa.Encrypt", "sha256"],
+    "process": ["os/exec", "CreateProcess", "ShellExecute", "StartProcess"],
+    "memory": ["VirtualAlloc", "VirtualProtect", "WriteProcessMemory"],
+    "registry": ["registry.OpenKey"],
+    "system": ["GetComputerName", "GetUserName", "GetVolumeInformation", "EnumProcesses"],
+    "serialisation": ["fxamacker/cbor"]
+  },
+  "not_established": [
+    "operator identity",
+    "interactive command server address",
+    "download count",
+    "behaviour after connection"
+  ]
+}

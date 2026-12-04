@@ -1,0 +1,35 @@
+X7-2026-01 — artefact hashes
+Collected 2026-12-04 / 2026-12-05 UTC. Static analysis only; no sample executed.
+
+DISTRIBUTION
+55ffb337278612c099b1cb6cb477c89fd4c32a8f1110d0071913d3fe9a8adae0  SolaraV3.zip          57,050,020 bytes  https://getsolara.site/SolaraV3.zip
+346018829e98caa04ead5de6dbba6fc303adcd4c                          SolaraV3.zip (sha1)
+02707fb4a75c5fd1341b72cc9b215bfa                                  SolaraV3.zip (md5)
+
+STAGE 1
+817beeee9566a2cb328c291dea1b2e91063dee5901b73d6fc1777f0984ba345f  SolaraV3.exe          57,209,031 bytes  PyInstaller one-file, python314.dll
+
+STAGE 1.5 — recovered module
+f04031e6cfdcdbb3d4c9a745048585306a164736d87872eae1f1420b88d37bc2  dropper.py            60,537,810 bytes  AES-256-CBC, constants inline
+
+STAGE 2 — decrypted
+ec35f4f292a3e798d225e19ab00ecde9c332c1a93f04564d617e0247a6c63631  stage2.py             45,402,757 bytes  29 lines, two embedded executables
+
+STAGE 3 — written by stage 2
+4f0effff09207036720527d8d17fc0c3c630729f2acb6d510fdbe213fc48515d  %TEMP%\SolaraV3.exe          19,735,920 bytes  genuine Solara build (decoy)
+f966b52c8b1db9c4c821094cf52b911ad75dbd73d98bc6e4bbefcffee414fe3b  %TEMP%\SolaraInstaller.exe   14,315,520 bytes  Go implant
+
+REFERENCE — vendor build, for comparison
+0bcffa5904ea6e2ae3c042819f1cd74803e11f495eeaa9e99791336b0593a952  SolaraV3.exe (official)      20,613,632 bytes  https://getsolara.dev/download/static/files/SolaraV3.exe
+
+DECRYPTION CONSTANTS
+key    i5SOlPsXL5ejS09l9D436WeCm1VjeNsQ
+iv     tqiyLafpL7iufx2za   (first 16 bytes)
+mode   AES-256-CBC
+
+REMOTE PAYLOAD — compiled into SolaraInstaller.exe
+main.url (base64)  aHR0cHM6Ly9naXRodWIuY29tL0VtcHJlc3NSZWNvZ25pemUyMi9BaS9yZWxlYXNlcy9kb3dubG9hZC9BaS9zZXJ2aWNlLmV4ZQ==
+main.url (decoded) https://github.com/EmpressRecognize22/Ai/releases/download/Ai/service.exe
+main.pass          7ae36fbca87d0cd13b33af1dc0de74a9a9a3050b159fb745c959d4ab51e2d404
+main.vm            true
+status             HTTP 404 as of 2026-12-05; GitHub account does not resolve
