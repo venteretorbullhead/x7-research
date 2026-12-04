@@ -46,9 +46,7 @@ mode  AES-256-CBC
 ### The implant
 
 `SolaraInstaller.exe` is a Go 1.25.3 binary. Its build string still contains the values
-injected at link time:
-
-```
+injected at link time:```
 -X main.vm=true
 -X main.pass=7ae36fbca87d0cd13b33af1dc0de74a9a9a3050b159fb745c959d4ab51e2d404
 -X main.url=aHR0cHM6Ly9naXRodWIuY29tL0VtcHJlc3NSZWNvZ25pemUyMi9BaS9yZWxlYXNlcy9kb3dubG9hZC9BaS9zZXJ2aWNlLmV4ZQ==
@@ -62,6 +60,23 @@ Linked packages: `gorilla/websocket`, `x/crypto/chacha20poly1305`, `fxamacker/cb
 `x/net/proxy` with `socks5`, `VirtualAlloc`, `WriteProcessMemory`, `os/exec`.
 
 The endpoint returns 404 and the account no longer resolves. The binary is unchanged.
+
+### Detonation
+
+Run once in a third-party sandbox (Hybrid Analysis, Windows 11 64-bit). Threat score
+**100/100**, 9 of 24 engines malicious, 106 ATT&CK techniques. What it does, in order:
+
+1. Writes fifteen Defender policy values that disable antivirus, realtime protection,
+   behaviour monitoring, IOAV, script scanning and signature updates.
+2. Adds `C:\WINDOWS` and `%LOCALAPPDATA%\Microsoft` as scan exclusions.
+3. Loads `defendnot.dll` into a running `Taskmgr.exe` — twice.
+4. Compiles a .NET payload on the victim with `csc.exe`, output to `%TEMP%\RES488.tmp`.
+5. Runs hidden PowerShell, then `net1 session`.
+
+Network: nothing. The endpoint returns 404, so the compiled payload had nothing to
+fetch. That is the only reason the chain stops.
+
+Full detail: [`evidence/detonation.md`](evidence/detonation.md)
 
 ### What we did not do
 
