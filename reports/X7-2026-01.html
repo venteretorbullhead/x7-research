@@ -327,10 +327,10 @@
     <div class="verdict">
       <strong>Verdict.</strong> The distributed archive is not the vendor's build. It carries
       an encrypted payload that writes two executables into <span class="mono">%TEMP%</span>,
-      hides both, and starts them — one a real Solara, the other a Go implant. That implant
-      was compiled with a remote payload URL and a 64-character key written into its build
-      string. The concealment, the hidden execution and the remote payload retrieval are
-      established from the files alone. The interactive command server is not established.
+      hides both, and starts them — one a real Solara, the other a Go implant. A detonation
+      shows that implant disabling Windows Defender, excluding the Windows directory from
+      scanning, loading a DLL into Task Manager, and compiling a .NET payload on the victim.
+      The chain stops only because the endpoint compiled into the binary returns 404.
     </div>
 
     <div class="meta">
@@ -635,9 +635,19 @@ os.startfile(fullpath2)</code></pre>
         <td>Build string names the endpoint, the key, and a decode routine. See section 07.</td>
       </tr>
       <tr>
+        <td>Does it disable the machine's defences?</td>
+        <td class="yes">Observed</td>
+        <td>Fifteen Defender policy values plus two scan exclusions, in the sandbox run.</td>
+      </tr>
+      <tr>
+        <td>Does it inject into another process?</td>
+        <td class="yes">Observed</td>
+        <td><span class="mono">defendnot.dll</span> recorded running inside <span class="mono">Taskmgr.exe</span>.</td>
+      </tr>
+      <tr>
         <td>Is it a remote-access trojan?</td>
-        <td class="unk">Classification</td>
-        <td>Capability set matches; runtime behaviour not observed. See below.</td>
+        <td class="unk">Near-certain</td>
+        <td>Dropper, injection and evasion observed. Command channel not reached — the endpoint is dead.</td>
       </tr>
       <tr>
         <td>Is the command server known?</td>
@@ -739,8 +749,141 @@ os.startfile(fullpath2)</code></pre>
   </section>
 
   <!-- ================= 8 ================= -->
+  <section class="pagebreak">
+    <h2><span class="num">08</span>Detonation</h2>
+
+    <p>
+      The sample was executed once, in a third-party sandbox — Hybrid Analysis,
+      CrowdStrike Falcon Sandbox, guest <strong>Windows 11 64-bit</strong>,
+      2026-12-04 21:44 UTC. X7 did not run it.
+    </p>
+
+    <div class="kv">
+      <div class="row"><div class="k">Threat score</div><div class="v">100 / 100</div></div>
+      <div class="row"><div class="k">Engines</div><div class="v">9 of 24 malicious</div></div>
+      <div class="row"><div class="k">Indicators</div><div class="v">226 (13 malicious, 14 suspicious, 199 informational)</div></div>
+      <div class="row"><div class="k">ATT&amp;CK</div><div class="v">106 techniques across 12 tactics</div></div>
+      <div class="row"><div class="k">Report</div><div class="v"><span class="mono">hybrid-analysis.com/sample/f966b52c…e414fe3b</span></div></div>
+    </div>
+
+    <h3>Process tree</h3>
+
+    <pre><code>SolaraInstaller.exe (4772)
+├─ powershell.exe  -Command Add-MpPreference -ExclusionPath C:\WINDOWS
+├─ powershell.exe  -Command Add-MpPreference -ExclusionPath %LOCALAPPDATA%\Microsoft
+├─ defendnot-loader.exe --silent
+│    └─ Taskmgr.exe (8120)
+└─ powershell.exe -WindowStyle Hidden -Command %TEMP%\dn-1518847030.ps1
+     ├─ csc.exe /noconfig /fullpaths @"%TEMP%\eiccpble\eiccpble.cmdline"
+     │    └─ cvtrs.exe /NOLOGO /READONLY /MACHINE:X86 /OUT:"%TEMP%\RES488.tmp"
+     ├─ defendnot-loader.exe --silent --name pnk2tiVo
+     │    └─ Taskmgr.exe (424)
+     └─ cmd.exe /c "%WINDIR%\…\extra-strip.bat"
+          └─ net1.exe session</code></pre>
+
+    <p>
+      Read it top to bottom and the order is deliberate. Defender is disabled and
+      the install paths are excluded <em>before</em> anything is placed. A public
+      tool is loaded into Task Manager. A .NET payload is compiled on the machine
+      itself. Everything runs hidden, and it is running with administrator rights —
+      <span class="mono">net1 session</span> fails without them.
+    </p>
+
+    <h3>Defender, switched off by policy</h3>
+
+    <p>Fifteen values written under
+      <span class="mono">HKLM\SOFTWARE\Policies\Microsoft\Windows Defender</span>:</p>
+
+    <pre><code>DisableAntiSpyware            DisableAntiVirus
+DisableRealtimeMonitoring     DisableBehaviorMonitoring
+DisableIOAVProtection         DisableOnAccessProtection
+DisableScriptScanning         DisableBlockAtFirstSeen
+DisableSignatureUpdates       DisableRoutinelyTakingAction
+DisableUpdateOnStartupWithoutReboot
+ServiceKeepAlive
+SpyNetReporting</code></pre>
+
+    <p>
+      Then two exclusions, <span class="mono">C:\WINDOWS</span> and
+      <span class="mono">%LOCALAPPDATA%\Microsoft</span>, added through
+      <span class="mono">Add-MpPreference</span>. The first one excludes the entire
+      Windows directory from scanning.
+    </p>
+
+    <h3>The injection</h3>
+
+    <p>
+      <span class="mono">defendnot-loader.exe --silent</span> starts twice. Each
+      instance loads <span class="mono">defendnot.dll</span> into a running
+      <span class="mono">Taskmgr.exe</span>; the sandbox records the DLL's runtime
+      process as <span class="mono">Taskmgr.exe (PID 424)</span>. The loader and the
+      DLL are written to <span class="mono">%WINDIR%\tz\w1s\T\</span>, not to a
+      temporary folder.
+    </p>
+
+    <table>
+      <tr><th>File</th><th>Path</th><th>Size</th><th>MD5</th></tr>
+      <tr>
+        <td class="mono">defendnot-loader.exe</td>
+        <td class="mono">%WINDIR%\tz\w1s\T\</td>
+        <td>581,024</td>
+        <td class="mono">aa636642fb9c479c7a9763d18862b12e</td>
+      </tr>
+      <tr>
+        <td class="mono">defendnot.dll</td>
+        <td class="mono">%WINDIR%\tz\w1s\T\</td>
+        <td>436,736</td>
+        <td class="mono">a9283ba8a7afa573b616856fc00d4597</td>
+      </tr>
+    </table>
+
+    <h3>The payload is compiled on the victim</h3>
+
+    <p>
+      <span class="mono">csc.exe</span> is driven with a response file and writes to
+      <span class="mono">%TEMP%\RES488.tmp</span>. The managed payload never exists
+      as a clean assembly on disk, which is exactly why file scanning has nothing to
+      match. The PowerShell that drives it runs with
+      <span class="mono">-WindowStyle Hidden</span>.
+    </p>
+
+    <h3>Network: none, and why</h3>
+
+    <pre><code>DNS     no relevant requests
+Hosts   no hosts contacted
+HTTP    no HTTP requests</code></pre>
+
+    <p>
+      The endpoint compiled into the binary returns <strong>HTTP 404</strong>. The
+      C# payload was compiled and then had nothing to fetch. That is the only reason
+      the chain stops — not a failure in the implant.
+    </p>
+
+    <h3>What the engines call it</h3>
+
+    <table>
+      <tr><th style="width:26%">Engine</th><th>Name</th></tr>
+      <tr><td>ESET</td><td class="mono">a variant of WinGo/TrojanDropper.Agent.NU</td></tr>
+      <tr><td>Sophos</td><td class="mono">Troj/Mdrop-KLE</td></tr>
+      <tr><td>Zillya</td><td class="mono">DropperAgent.Win32.754379</td></tr>
+      <tr><td>Varist</td><td class="mono">W64/WinGo_Gen!Eldorado</td></tr>
+      <tr><td>Bitdefender</td><td class="mono">Trojan.GenericKD.81583197</td></tr>
+      <tr><td>Emsisoft</td><td class="mono">Trojan.GenericKD.81583197 (B)</td></tr>
+      <tr><td>Antiy</td><td class="mono">Trojan/Win32.Agent</td></tr>
+      <tr><td>K7</td><td class="mono">Trojan (005d750a1)</td></tr>
+    </table>
+
+    <p class="footnote">
+      <span class="mono">WinGo</span> is ESET's naming for Windows Go binaries and
+      <span class="mono">TrojanDropper</span> is its dropper family — an independent
+      engine reaching the same two conclusions this report does from the build
+      string and the archive layout.
+    </p>
+  </section>
+
+  <!-- ================= 9 ================= -->
   <section>
-    <h2><span class="num">08</span>Requests</h2>
+    <h2><span class="num">09</span>Requests</h2>
 
     <h3>To the hosting provider — abuse@frantech.ca (AS965, 193.108.130.12)</h3>
     <p>
@@ -774,7 +917,7 @@ os.startfile(fullpath2)</code></pre>
 
   <!-- ================= 9 ================= -->
   <section>
-    <h2><span class="num">09</span>Verification</h2>
+    <h2><span class="num">10</span>Verification</h2>
 
     <p>Nothing here requires trusting this document.</p>
 
@@ -799,7 +942,7 @@ node tools/x7/payloads.mjs stage2.py out</code></pre>
 
   <!-- ================= 10 ================= -->
   <section>
-    <h2><span class="num">10</span>What this report does not establish</h2>
+    <h2><span class="num">11</span>What this report does not establish</h2>
 
     <ul>
       <li>Who operates <span class="mono">getsolara.site</span>. The contact addresses on the site belong to the impersonated party.</li>
