@@ -2,6 +2,17 @@
 
 Expose. Explain. Expel.
 
+> **TL;DR** — `getsolara.site` is not the official Solara site. It copies the vendor's
+> branding, contact addresses and legal entity, then serves a 57 MB archive that is not
+> the vendor's build. Inside: an encrypted dropper that installs a working cheat next to a
+> Go implant. Detonated once in a sandbox, the implant disables Windows Defender with
+> fifteen policy keys, excludes `C:\WINDOWS` from scanning, loads a DLL into Task Manager,
+> and compiles a .NET payload on the victim. It stops only because the endpoint compiled
+> into it returns 404.
+>
+> **Report:** [PDF](reports/X7-2026-01.pdf) · [Markdown](reports/X7-2026-01.md) ·
+> **Verify it yourself:** hashes and the decryption key are in the report.
+
 X7 maps fraud infrastructure and publishes what the files say. No claims without
 evidence, no infrastructure published without verification. We work on servers, not
 on people.
