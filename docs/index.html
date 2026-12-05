@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>X7 — expose, explain, expel</title>
-<meta name="description" content="X7 maps fraud infrastructure and publishes what the files say. Passive collection, archived evidence, reproducible reports.">
+<title>X7 — offline licence tokens, and what the files say</title>
+<meta name="description" content="sealkit: offline licence tokens bound to a machine. 31 microseconds, no server. Plus X7 infrastructure research.">
 <style>
   :root {
     --bg: #0b0c0e;
@@ -33,12 +33,11 @@
   a { color: inherit; text-decoration: none; border-bottom: 1px solid var(--line); }
   a:hover { border-bottom-color: var(--accent); }
 
-  /* header */
   header {
     border-bottom: 1px solid var(--line);
     padding: 22px 0;
     position: sticky; top: 0;
-    background: rgba(11,12,14,.85);
+    background: rgba(11,12,14,.88);
     backdrop-filter: blur(10px);
     z-index: 10;
   }
@@ -48,18 +47,19 @@
   nav { margin-left: auto; display: flex; gap: 18px; font-size: 13px; color: var(--dim); }
   nav a { border: none; }
   nav a:hover { color: var(--ink); }
+  nav a.buy { color: var(--ink); border: 1px solid var(--line); border-radius: 5px; padding: 4px 10px; }
+  nav a.buy:hover { border-color: var(--accent); }
 
-  /* hero */
-  .hero { padding: 96px 0 72px; }
+  .hero { padding: 88px 0 64px; }
   .hero h1 {
     font-size: clamp(30px, 5vw, 46px);
     line-height: 1.12;
     letter-spacing: -.02em;
     margin: 0 0 20px;
-    max-width: 16ch;
+    max-width: 18ch;
   }
   .hero p { color: var(--dim); max-width: 56ch; margin: 0 0 32px; font-size: 17px; }
-  .cta { display: flex; gap: 12px; flex-wrap: wrap; }
+  .cta { display: flex; gap: 12px; flex-wrap: wrap; align-items: center; }
   .btn {
     display: inline-block;
     padding: 11px 18px;
@@ -67,20 +67,43 @@
     border-radius: 6px;
     font-size: 14px;
     color: var(--ink);
-    border-bottom: 1px solid var(--line);
   }
   .btn:hover { border-color: var(--accent); }
   .btn.primary { background: var(--ink); color: var(--bg); border-color: var(--ink); font-weight: 600; }
   .btn.primary:hover { background: #fff; }
+  .btn small { font-weight: 400; opacity: .55; margin-left: 6px; }
 
-  /* sections */
   section { padding: 56px 0; border-top: 1px solid var(--line); }
   h2 {
     font-size: 12px; letter-spacing: .2em; text-transform: uppercase;
     color: var(--faint); margin: 0 0 26px; font-weight: 600;
   }
 
-  /* report card */
+  /* featured product */
+  .feature {
+    border: 1px solid var(--line);
+    background: linear-gradient(180deg, #14171b 0%, var(--panel) 100%);
+    border-radius: 10px;
+    padding: 34px 34px 30px;
+  }
+  .feature .top { display: flex; align-items: baseline; gap: 14px; flex-wrap: wrap; margin-bottom: 6px; }
+  .feature h3 { margin: 0; font-size: 26px; letter-spacing: -.02em; }
+  .feature .price { font-family: var(--mono); font-size: 13px; color: var(--faint); }
+  .feature .lede { color: var(--dim); margin: 10px 0 22px; max-width: 62ch; }
+
+  .facts { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin: 0 0 24px; }
+  @media (max-width: 720px) { .facts { grid-template-columns: repeat(2, 1fr); } }
+  .fact { border-top: 1px solid var(--line); padding-top: 10px; }
+  .fact .n { font-family: var(--mono); font-size: 16px; }
+  .fact .k { font-size: 11px; letter-spacing: .1em; text-transform: uppercase; color: var(--faint); }
+
+  .feature ul { margin: 0 0 26px; padding-left: 18px; color: var(--dim); font-size: 14px; }
+  .feature li { margin-bottom: 7px; }
+
+  .buyrow { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
+  .note { font-size: 13px; color: var(--faint); }
+
+  /* report */
   .card {
     border: 1px solid var(--line);
     border-left: 2px solid var(--accent);
@@ -95,21 +118,6 @@
   .card li { margin-bottom: 6px; }
   .links { display: flex; gap: 16px; font-size: 13px; flex-wrap: wrap; }
 
-  /* products */
-  .products { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
-  @media (max-width: 720px) { .products { grid-template-columns: 1fr; } }
-  .product {
-    border: 1px solid var(--line);
-    background: var(--panel);
-    border-radius: 6px;
-    padding: 22px;
-    display: flex; flex-direction: column;
-  }
-  .product h3 { margin: 0 0 6px; font-size: 17px; }
-  .product .price { font-family: var(--mono); font-size: 12px; color: var(--faint); margin-bottom: 12px; }
-  .product p { color: var(--dim); font-size: 14px; margin: 0 0 18px; flex: 1; }
-
-  /* principles */
   .grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
   @media (max-width: 720px) { .grid3 { grid-template-columns: 1fr; } }
   .grid3 h3 { font-size: 15px; margin: 0 0 6px; }
@@ -133,9 +141,9 @@
     <span class="mark">X7</span>
     <span class="tag">expose &middot; explain &middot; expel</span>
     <nav>
+      <a href="#sealkit">sealkit</a>
       <a href="#research">Research</a>
-      <a href="#tools">Tools</a>
-      <a href="#method">Method</a>
+      <a class="buy" href="https://buy.polar.sh/polar_cl_PTeXORKLRNXy2LZa17zylqOkmdxpwOgGbQDoF4JA9yr" target="_blank" rel="noopener">Buy $29</a>
     </nav>
   </div>
 </header>
@@ -143,16 +151,54 @@
 <div class="wrap">
 
   <div class="hero">
-    <h1>We map fraud infrastructure and publish what the files say.</h1>
+    <h1>Licence checks that don't phone home.</h1>
     <p>
-      Passive collection, archived evidence, reproducible reports. No servers are attacked,
-      no accounts are accessed, and every claim carries a file or a hash.
+      sealkit verifies a licence with a public key on the customer's machine — 31 microseconds,
+      no server, no network round trip. The library is free. The panel adds revocation.
     </p>
     <div class="cta">
-      <a class="btn primary" href="#research">Read the latest report</a>
-      <a class="btn" href="#tools">Tools</a>
+      <a class="btn primary" href="https://buy.polar.sh/polar_cl_PTeXORKLRNXy2LZa17zylqOkmdxpwOgGbQDoF4JA9yr" target="_blank" rel="noopener">Get the panel <small>$29</small></a>
+      <a class="btn" href="#sealkit">What is in it</a>
     </div>
   </div>
+
+  <section id="sealkit">
+    <h2>sealkit panel</h2>
+
+    <div class="feature">
+      <div class="top">
+        <h3>Key management without a server to run</h3>
+        <span class="price">$29 &middot; one-time</span>
+      </div>
+
+      <p class="lede">
+        Issue keys, bind them to a machine, expire them on your schedule and revoke the ones
+        you cancel. One Cloudflare Worker and one table; the free tier covers a product with
+        thousands of users.
+      </p>
+
+      <div class="facts">
+        <div class="fact"><div class="n">31 µs</div><div class="k">to verify</div></div>
+        <div class="fact"><div class="n">203 B</div><div class="k">per token</div></div>
+        <div class="fact"><div class="n">4</div><div class="k">C functions</div></div>
+        <div class="fact"><div class="n">0</div><div class="k">runtime deps</div></div>
+      </div>
+
+      <ul>
+        <li>Issue and revoke from a browser — no CLI for the day-to-day</li>
+        <li>Per-buyer machine binding, short expiry, revocation list the client checks</li>
+        <li>Seed stays in the Worker; the application only ever holds the public key</li>
+        <li>Source included, commercial licence, updates while the product is listed</li>
+        <li>The free library works without it. Buy it if you need revocation.</li>
+      </ul>
+
+      <div class="buyrow">
+        <a class="btn primary" href="https://buy.polar.sh/polar_cl_PTeXORKLRNXy2LZa17zylqOkmdxpwOgGbQDoF4JA9yr" target="_blank" rel="noopener">Buy the panel <small>$29</small></a>
+        <a class="btn" href="https://github.com/venteretorbullhead/sealkit">Free library</a>
+        <span class="note">Deploy: five commands, documented.</span>
+      </div>
+    </div>
+  </section>
 
   <section id="research">
     <h2>Latest research</h2>
@@ -180,34 +226,19 @@
   </section>
 
   <section id="tools">
-    <h2>Tools</h2>
+    <h2>Also free</h2>
 
-    <div class="products">
-      <div class="product">
-        <h3>snapshot</h3>
-        <div class="price">free &middot; MIT &middot; 320 KB</div>
-        <p>
-          Baseline, install the thing, diff. Shows the files, registry values, services and
-          scheduled tasks that appeared, and flags hidden files and executables written outside
-          Program Files.
-        </p>
-        <div class="links">
-          <a href="https://github.com/venteretorbullhead/snapshot">Source</a>
-          <a href="https://github.com/venteretorbullhead/snapshot/releases/latest/download/snapshot.exe">Download</a>
-        </div>
-      </div>
-
-      <div class="product">
-        <h3>sealkit</h3>
-        <div class="price">library free &middot; panel $49</div>
-        <p>
-          Offline licence tokens bound to a machine. Ed25519, verified locally with a public
-          key, so the application starts the same whether or not the network is there.
-        </p>
-        <div class="links">
-          <a href="https://github.com/venteretorbullhead/sealkit">Source</a>
-          <a href="https://buy.polar.sh/polar_cl_PTeXORKLRNXy2LZa17zylqOkmdxpwOgGbQDoF4JA9yr" target="_blank" rel="noopener">Panel &mdash; $29</a>
-        </div>
+    <div class="card">
+      <h3>snapshot</h3>
+      <div class="meta">MIT &middot; 320 KB &middot; Windows x64</div>
+      <p>
+        Baseline, install the thing, diff. Shows the files, registry values, services and
+        scheduled tasks that appeared — and flags hidden files and executables written outside
+        Program Files.
+      </p>
+      <div class="links">
+        <a href="https://github.com/venteretorbullhead/snapshot">Source</a>
+        <a href="https://github.com/venteretorbullhead/snapshot/releases/latest/download/snapshot.exe">Download</a>
       </div>
     </div>
   </section>
@@ -231,7 +262,7 @@
   </section>
 
   <footer>
-    <span>X7 &mdash; independent infrastructure research</span>
+    <span>X7 Studio &mdash; tools and infrastructure research</span>
     <span class="spacer"></span>
     <a href="https://github.com/venteretorbullhead">GitHub</a>
   </footer>
